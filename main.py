@@ -38,7 +38,10 @@ def run():
     dest_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     dest_dir.mkdir(parents=True, exist_ok=True)
     dest = dest_dir / "entry.png"
-    dest.write_bytes(raw)
+    # Write to a per-process temp file, then atomically replace the destination.
+    tmp = dest.with_suffix(f".png.tmp.{os.getpid()}")
+    tmp.write_bytes(raw)
+    os.replace(tmp, dest)
     print(f"wrote {dest} ({len(raw)} bytes)")
     return 0
 
